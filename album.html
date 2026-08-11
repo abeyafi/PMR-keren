@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Album — Kenangan Kita</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  body.album {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ---------- header ---------- */
+  header.bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px clamp(16px, 4vw, 40px);
+    background: var(--canvas);
+    color: var(--paper);
+    box-shadow: 0 6px 18px -10px rgba(0,0,0,0.6);
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--sand);
+    font-size: 0.9rem;
+    font-family: var(--body);
+    transition: color .25s;
+  }
+  .back-link:hover { color: var(--gold-bright); }
+  .back-link svg { width: 16px; height: 16px; }
+
+  .bar-title {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--gold-bright);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  #music-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid rgba(242,232,213,0.35);
+    color: var(--paper);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--body);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color .25s, background .25s;
+  }
+  #music-toggle:hover { border-color: var(--gold-bright); }
+  #music-toggle .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); transition: background .25s; }
+  #music-toggle.is-playing .dot { background: var(--gold-bright); animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{ transform: scale(1); opacity: 1;} 50%{ transform: scale(1.5); opacity: .5;} }
+
+  /* ---------- intro ---------- */
+  .intro {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 9vh 6vw 5vh;
+  }
+  .intro .hand {
+    font-family: var(--hand);
+    font-size: 1.3rem;
+    color: var(--maroon);
+  }
+  .intro h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    margin: 10px 0 12px;
+    line-height: 1.15;
+  }
+  .intro p { color: var(--ink-soft); line-height: 1.7; font-size: 0.98rem; }
+
+  /* ---------- chapters ---------- */
+  .chapter { position: relative; padding: 4vh clamp(16px, 6vw, 60px) 8vh; }
+  .chapter:nth-of-type(even) { background: var(--paper-dim); }
+
+  .torn {
+    position: relative;
+    height: 22px;
+    background:
+      linear-gradient(135deg, transparent 50%, var(--canvas) 50%) 0 0 / 24px 22px repeat-x;
+  }
+  .chapter:first-of-type .torn { display: none; }
+
+  .chapter-head {
+    max-width: 760px;
+    margin: 0 auto 34px;
+    text-align: center;
+  }
+  .chapter-num {
+    font-family: var(--hand);
+    font-size: 1.6rem;
+    color: var(--maroon);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .chapter-head h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+    margin: 0 0 8px;
+  }
+  .chapter-head p {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    max-width: 46ch;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .grid {
+    max-width: 940px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; max-width: 340px; }
+  }
+
+  .photo {
+    background: var(--paper);
+    padding: 12px 12px 30px;
+    box-shadow: 0 14px 26px -12px rgba(36,29,21,0.35);
+    position: relative;
+    transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+    cursor: zoom-in;
+  }
+  /* progressive enhancement: photos are visible by default (no-JS safe).
+     only hide-then-reveal when JS is confirmed running. */
+  html.js .photo { opacity: 0; transform: translateY(28px) rotate(0deg); }
+  .photo.is-visible { opacity: 1 !important; }
+  .grid > .photo:nth-child(3n+1) { transform: rotate(-3.5deg); }
+  .grid > .photo:nth-child(3n+2) { transform: rotate(1.5deg) translateY(-6px); }
+  .grid > .photo:nth-child(3n+3) { transform: rotate(3.5deg); }
+  html.js .grid > .photo:nth-child(3n+1) { transform: translateY(28px) rotate(0deg); }
+  html.js .grid > .photo:nth-child(3n+2) { transform: translateY(28px) rotate(0deg); }
+  html.js .grid > .photo:nth-child(3n+3) { transform: translateY(28px) rotate(0deg); }
+  html.js .grid > .photo:nth-child(3n+1).is-visible { transform: rotate(-3.5deg) !important; }
+  html.js .grid > .photo:nth-child(3n+2).is-visible { transform: rotate(1.5deg) translateY(-6px) !important; }
+  html.js .grid > .photo:nth-child(3n+3).is-visible { transform: rotate(3.5deg) !important; }
+  .photo:hover { transform: translateY(-8px) rotate(0deg) !important; z-index: 3; }
+
+  .photo::before {
+    content: "";
+    position: absolute;
+    top: -10px; left: 50%;
+    width: 60px; height: 22px;
+    background: rgba(201,154,69,0.55);
+    transform: translateX(-50%) rotate(-3deg);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .photo img { width: 100%; height: 190px; object-fit: cover; }
+  .photo figcaption {
+    font-family: var(--hand);
+    font-size: 1.05rem;
+    text-align: center;
+    color: var(--ink-soft);
+    margin-top: 10px;
+  }
+
+  /* ---------- closing ---------- */
+  .closing {
+    text-align: center;
+    padding: 10vh 6vw 12vh;
+    background: var(--canvas);
+    color: var(--paper);
+  }
+  .closing .hand {
+    font-family: var(--hand);
+    font-size: 2.2rem;
+    color: var(--gold-bright);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .closing p { color: var(--sand); max-width: 42ch; margin: 0 auto 26px; line-height: 1.7; font-size: 0.95rem; }
+  .closing a.cta2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(242,232,213,0.35);
+    color: var(--paper);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: border-color .25s, color .25s;
+  }
+  .closing a.cta2:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+
+  /* ---------- lightbox ---------- */
+  #lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(20,16,10,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    padding: 6vh 6vw;
+  }
+  #lightbox.is-open { opacity: 1; pointer-events: auto; }
+  #lightbox img {
+    max-width: 100%;
+    max-height: 88vh;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.7);
+    background: var(--paper);
+    padding: 10px;
+  }
+</style>
+</head>
+<body class="album">
+
+  <header class="bar">
+    <a class="back-link" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      Sampul
+    </a>
+    <span class="bar-title">Kenangan Kita</span>
+    <button id="music-toggle" type="button" aria-pressed="false">
+      <span class="dot"></span>
+      <span class="music-label">Putar musik</span>
+    </button>
+  </header>
+
+  <audio id="bg-audio" src="music.mp3" loop preload="none"></audio>
+
+  <section class="intro">
+    <span class="hand">buka pelan-pelan, ya</span>
+    <h2>Empat babak, dua belas potret.</h2>
+    <p>Bukan album yang lengkap — tak ada album yang benar-benar lengkap. Tapi cukup untuk mengingat bagaimana rasanya, dulu.</p>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">Bab I</span>
+      <h3>Di mana semua ini dimulai</h3>
+      <p>Wajah-wajah yang mulanya asing, lama-lama jadi yang paling akrab.</p>
+    </div>
+    <div class="grid">
+      <figure class="photo" data-reveal><img src="img1.jpeg" alt="Kenangan bab satu, foto satu" loading="lazy"><figcaption>satu</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img2.jpeg" alt="Kenangan bab satu, foto dua" loading="lazy"><figcaption>dua</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img3.jpeg" alt="Kenangan bab satu, foto tiga" loading="lazy"><figcaption>tiga</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="torn" aria-hidden="true"></div>
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">Bab II</span>
+      <h3>Wajah-wajah yang selalu ceria</h3>
+      <p>Hari-hari biasa, yang ternyata paling banyak ditertawakan belakangan.</p>
+    </div>
+    <div class="grid">
+      <figure class="photo" data-reveal><img src="img4.jpeg" alt="Kenangan bab dua, foto satu" loading="lazy"><figcaption>empat</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img5.jpeg" alt="Kenangan bab dua, foto dua" loading="lazy"><figcaption>lima</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img6.jpeg" alt="Kenangan bab dua, foto tiga" loading="lazy"><figcaption>enam</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="torn" aria-hidden="true"></div>
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">Bab III</span>
+      <h3>Riuh, ramai, dan sedikit haru</h3>
+      <p>Panggung, penghargaan, dan momen-momen yang sengaja dirayakan.</p>
+    </div>
+    <div class="grid">
+      <figure class="photo" data-reveal><img src="img7.jpeg" alt="Kenangan bab tiga, foto satu" loading="lazy"><figcaption>tujuh</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img8.jpeg" alt="Kenangan bab tiga, foto dua" loading="lazy"><figcaption>delapan</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img9.jpeg" alt="Kenangan bab tiga, foto tiga" loading="lazy"><figcaption>sembilan</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="torn" aria-hidden="true"></div>
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">Bab IV</span>
+      <h3>Sampai jumpa, sampai nanti</h3>
+      <p>Bukan selamat tinggal — hanya jeda, sebelum cerita berikutnya.</p>
+    </div>
+    <div class="grid">
+      <figure class="photo" data-reveal><img src="img10.jpeg" alt="Kenangan bab empat, foto satu" loading="lazy"><figcaption>sepuluh</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img11.jpeg" alt="Kenangan bab empat, foto dua" loading="lazy"><figcaption>sebelas</figcaption></figure>
+      <figure class="photo" data-reveal><img src="img12.jpeg" alt="Kenangan bab empat, foto tiga" loading="lazy"><figcaption>dua belas</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="closing">
+    <span class="hand">Siamo tutti fratelli.</span>
+    <p>Terima kasih sudah menjadi bagian dari cerita ini. Album ini akan selalu ada di sini, kapan pun ingin dibuka lagi.</p>
+    <a class="cta2" href="index.html">← Kembali ke sampul</a>
+  </section>
+
+  <div id="lightbox" role="dialog" aria-label="Tampilan foto penuh">
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script src="album.js"></script>
+</body>
+</html>
